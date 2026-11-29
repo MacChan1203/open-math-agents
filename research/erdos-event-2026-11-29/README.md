@@ -40,4 +40,6 @@ In note #272889, ashebson cites #271333 and #272134 and gives an exact counting 
 
 ## Lean arithmetic checks
 
-The files in the `lean` subdirectory can be checked with Lean 4.33.1. `AlignedArithmetic.lean` verifies the seven row products, the congruence, the endpoint's bit-length bound and the 31 carry inequalities. `CarryMatrix.lean` checks the scalar recurrence obtained from the two-state transfer matrix. Each file imports only Lean's core library. Primality for the integer certificate is independently verified in `check_aligned_witness.py`.
+[AlignedSixFull.lean](lean/AlignedSixFull.lean) contains the complete theorem `Erdos396AlignedSix.alignedSixDivides`. Lean 4.33.1 accepted the divisibility of the seven-term product at the displayed endpoint, including the primality of all 31 bases, the Kummer valuation inequalities and the combination of coprime prime powers. The axiom audit reported exactly `propext`, `Classical.choice` and `Quot.sound`. The proof compiles with Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474` (run `lake env lean /absolute/path/to/AlignedSixFull.lean` in that Mathlib environment). The minimality result uses the separate computational exhaustion.
+
+Two files can also be checked with only Lean 4.33.1's core library. `AlignedArithmetic.lean` verifies the row products, alignment, bit length and numerical carry inequalities. `CarryMatrix.lean` verifies the scalar recurrence for the digit-counting argument.
