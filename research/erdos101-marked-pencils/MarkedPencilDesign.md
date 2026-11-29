@@ -1,0 +1,15 @@
+# Sharpness of the marked-pencil count in abstract linear spaces
+
+**Claim.** For every odd positive integer $r$ with $q=2^r \ge 8$, there is a finite linear space with $n=3q-2$ points, including $q$ marked points, in which every line has two or four points. Every marked point lies on exactly $(n-1)/3$ four-point lines. Consequently, for any fixed $0<\tau<1/3$ and arbitrarily large $n$, this system meets the two marked-density inequalities of Erdős Problem 101, step R1.H1. This claim concerns abstract incidence. The construction gives no realization by straight lines in the real plane.
+
+**Construction.** Let $F=\mathbb F_q$. Use points $M_i$ for all $i\in F$ and two other disjoint sets of points $A_s,B_t$, indexed respectively by the nonzero elements of $F$. For each unordered pair of distinct indices $i,j$, designate the following four-point block as a line:
+$$
+  \{ M_i,M_j,A_{i+j},B_{i^3+j^3}\}.
+$$
+Make each pair that occurs in no block into a two-point line of its own.
+
+**Why the construction is well defined.** Since $r$ is odd, $q\equiv 2\pmod 3$. Cubing permutes $F^\times$, whose order is relatively prime to three, and permutes $F$ on adjoining zero. Both labels of every block are therefore nonzero in characteristic two. A pair of marked points specifies its block. One marked point and a sum or cube label also specify the other marked point, using injectivity of cubing in the second case. Finally suppose a sum and a cube label of a block are known. Write $s=i+j\ne0$ and $t=i^3+j^3$. Characteristic two gives $s^3=t+ijs$, hence $ij=(s^3+t)/s$. The unordered pair $i,j$ is determined by the polynomial $X^2+sX+ij$. There are no two points of the same unmarked type in a block. Thus two distinct blocks meet in at most one point, and the two-point lines in the definition complete the space.
+
+**Counts.** The point count is $q+2(q-1)=3q-2$. There are $q(q-1)/2$ four-point lines. For fixed $i$, every $j\ne i$ gives one distinct such line through $M_i$. These $q-1$ lines partition all other points into triples: the other marked indices run through $F\setminus\{i\}$, and each unmarked label runs through $F^\times$. An unmarked point lies on $q/2$ four-point lines, by pairing distinct indices with a given sum or cube-sum. All ordinary lines join unmarked points. There are $\binom{3q-2}{2}-6\binom q2=3(q-1)(q-2)/2$ ordinary lines. For example, $q=8$ gives 22 points, eight marked points, 28 four-point lines, 63 ordinary lines and seven four-point lines through each marked point.
+
+**Scope of verification.** The accompanying Lean file verifies the unordered-pair recovery identity and that sharing two distinct points forces two blocks to agree, over any characteristic-two field in which cubing is injective. The counting argument is given above. The construction can be viewed in terms of orthogonal one-factorizations of the complete graph. It shows why any strict asymptotic improvement over the elementary $1/3$ pencil threshold must use information beyond the abstract linear-space axioms.
