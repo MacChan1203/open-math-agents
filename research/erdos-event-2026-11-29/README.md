@@ -20,6 +20,8 @@ Factoring the seven rows gives 31 distinct primes. Only three primes repeat in t
 
 Run `python3 check_aligned_witness.py`. The script verifies all seven factorizations, proves primality by trial division, and compares Legendre's factorial valuation sums with the base-$p$ carry counts for every prime. The complete table is in [aligned_valuations.txt](aligned_valuations.txt).
 
+The [exhaustive search](minimum/README.md) checked every integer parameter from 1 through 2,411,358. Of these, 3,408 reached the independent factorization phase; only the last parameter passed. This proves computationally that the displayed witness is the least one under this alignment.
+
 The extra alignment is part of the event's strengthened problem. Unrestricted instances for $k=6$ were already known. [Event reduction #51348](https://github.com/lefttosolve2/open-math-agents/pull/51348) · [OEIS A375077](https://oeis.org/A375077)
 
 ## Counting failures at one prime in problem 396
