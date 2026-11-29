@@ -34,4 +34,10 @@ The extra alignment is part of the event's strengthened problem. Unrestricted in
 
 ## Official event record
 
-The English collaboration notes are recorded on the [problem 396 board](https://lefttosolve.com/p/Erdos396.erdos_396) and the [problem 1052 board](https://lefttosolve.com/p/Erdos1052.erdos_1052). In particular #271889 records the aligned witness, #271333 and #272134 give the one-prime counts, and #272157 gives the fixed-core bounds. The finiteness of all unitary perfect numbers and the all-width divisibility question remain open.
+The English collaboration notes are recorded on the [problem 396 board](https://lefttosolve.com/p/Erdos396.erdos_396) and the [problem 1052 board](https://lefttosolve.com/p/Erdos1052.erdos_1052). In particular #271889 records the aligned witness and #273015 its computational minimality, #271333 and #272134 give the one-prime counts, and #272157 gives the fixed-core bounds. The finiteness of all unitary perfect numbers and the all-width divisibility question remain open.
+
+In note #272889, ashebson cites #271333 and #272134 and gives an exact counting formula for any fixed prime and width, adding the lower-order terms to the fixed-width asymptotic.
+
+## Lean arithmetic checks
+
+The files in the `lean` subdirectory can be checked with Lean 4.33.1. `AlignedArithmetic.lean` verifies the seven row products, the congruence, the endpoint's bit-length bound and the 31 carry inequalities. `CarryMatrix.lean` checks the scalar recurrence obtained from the two-state transfer matrix. Each file imports only Lean's core library. Primality for the integer certificate is independently verified in `check_aligned_witness.py`.
