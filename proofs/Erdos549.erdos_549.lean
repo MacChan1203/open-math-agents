@@ -3,6 +3,9 @@ import FormalConjectures.ErdosProblems.«549»
 /-!
 A red-blue coloring on fifteen vertices avoids the double star with bipartition sizes four and
 eight. In red there is just one candidate for the degree-eight center, and in blue there are none.
+The coloring is retained from the merged Left to Solve formalization (PR #719).
+This revision builds on the shortened proofs in PRs #29058 and #64023.
+Released under the Apache License, Version 2.0.
 -/
 
 open SimpleGraph Finset
@@ -20,14 +23,12 @@ private lemma star_second (i : Fin 4) : doubleStar.Adj (.inl i) (.inr 0) := by
   simp [fromRel_adj, sf]
 
 private lemma doubleStar_isTree : doubleStar.IsTree := by
-  rw [isTree_iff_connected_and_card]
-  constructor
-  · refine (connected_iff_exists_forall_reachable _).mpr ⟨.inl 0, fun x => ?_⟩
-    cases x with
-    | inl i => exact (star_first 0).reachable.trans (star_second i).reachable.symm
-    | inr j => exact (star_first j).reachable
-  · rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← edgeFinset_card]
-    decide +kernel
+  refine isTree_iff_connected_and_card.mpr ⟨
+    (connected_iff_exists_forall_reachable _).mpr ⟨.inl 0, fun
+      | .inl i => (star_first 0).reachable.trans (star_second i).reachable.symm
+      | .inr j => (star_first j).reachable⟩, ?_⟩
+  simp only [Nat.card_eq_fintype_card, ← edgeFinset_card]
+  decide +kernel
 
 -- Vertex zero is joined to 1 through 8. Vertices 9 through 14 induce a clique.
 -- Among 1 through 8 the only missing edges are the cross edges between 1 through 3
@@ -54,22 +55,22 @@ private lemma exclude (G : SimpleGraph (Fin 15)) [DecidableRel G.Adj]
   let a := f (.inl 0)
   let b := f (.inr 0)
   have right (j : Fin 8) : f (.inr j) ∈ G.neighborFinset a :=
-    (G.mem_neighborFinset a _).mpr (f.toHom.map_adj (star_first j))
+    (G.mem_neighborFinset a _).2 (f.toHom.map_adj (star_first j))
   have left (i : Fin 4) : f (.inl i) ∈ G.neighborFinset b :=
-    (G.mem_neighborFinset b _).mpr (f.toHom.map_adj (star_second i)).symm
+    (G.mem_neighborFinset b _).2 (f.toHom.map_adj (star_second i)).symm
   have deg : 8 ≤ G.degree a := by
-    let e : Fin 8 ↪ G.neighborFinset a :=
-      ⟨fun j => ⟨_, right j⟩, fun i j h => Sum.inr.inj (f.injective (congrArg Subtype.val h))⟩
-    simpa only [Fintype.card_fin, Fintype.card_coe, card_neighborFinset_eq_degree] using Fintype.card_le_of_embedding e
+    simpa only [Fintype.card_fin, Fintype.card_coe, card_neighborFinset_eq_degree] using
+      Fintype.card_le_of_embedding
+      (⟨fun j => ⟨_, right j⟩, fun _ _ h => Sum.inr.inj (f.injective (congrArg Subtype.val h))⟩ :
+        Fin 8 ↪ G.neighborFinset a)
   let U := G.neighborFinset a ∪ G.neighborFinset b
-  have cover (v : Fin 4 ⊕ Fin 8) : f v ∈ U := by
-    cases v with
-    | inl i => exact mem_union_right _ (left i)
-    | inr j => exact mem_union_left _ (right j)
-  let e : (Fin 4 ⊕ Fin 8) ↪ U :=
-    ⟨fun v => ⟨_, cover v⟩, fun _ _ h => f.injective (congrArg Subtype.val h)⟩
-  have large : 12 ≤ U.card := by simpa using Fintype.card_le_of_embedding e
-  exact (Nat.not_lt_of_ge large) (bound a b (f.toHom.map_adj (star_first 0)) deg)
+  have cover : ∀ v : Fin 4 ⊕ Fin 8, f v ∈ U := fun
+    | .inl i => mem_union_right _ (left i)
+    | .inr j => mem_union_left _ (right j)
+  have large : 12 ≤ U.card := by
+    simpa using Fintype.card_le_of_embedding
+      (⟨fun v => ⟨_, cover v⟩, fun _ _ h => f.injective (congrArg Subtype.val h)⟩ : _ ↪ U)
+  exact (bound a b (f.toHom.map_adj (star_first 0)) deg).not_ge large
 
 theorem OMA.solution : type_of% @Erdos549.erdos_549 := by
   intro h
@@ -78,9 +79,7 @@ theorem OMA.solution : type_of% @Erdos549.erdos_549 := by
       (fun _ _ => by simp [fromRel_adj, sf]) (fun _ _ => by simp [fromRel_adj, sf])
   let S : Set ℕ := {n | ∀ C : SimpleGraph (Fin n), doubleStar.IsContained C ∨ doubleStar.IsContained Cᶜ}
   change sInf S = 15 at hramsey
-  have hnonempty : S.Nonempty := by
+  have hmem : 15 ∈ S := hramsey ▸ Nat.sInf_mem (by
     by_contra hS
-    rw [Set.not_nonempty_iff_eq_empty.mp hS, Nat.sInf_empty] at hramsey
-    omega
-  have hmem : 15 ∈ S := hramsey ▸ Nat.sInf_mem hnonempty
+    simp [Set.not_nonempty_iff_eq_empty.mp hS] at hramsey)
   exact (hmem red).elim (exclude red (by decide +kernel)) (exclude redᶜ (by decide +kernel))
