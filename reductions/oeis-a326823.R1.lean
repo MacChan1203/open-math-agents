@@ -28,7 +28,7 @@ def H2 : Prop := ∀ (n k : ℕ) (d : ℕ → ℕ),
 
 -- The remaining task is to find either a descent or an admissible shift
 -- for odd starts in even upper square bands with no smaller predecessor.
-def H3 : Prop := ∀ n : ℕ, 1 < n → n ≠ 11 → n % 2 = 1 → n.sqrt % 2 = 1 →
+def H3 : Prop := ∀ n : ℕ, 1 < n → n ≠ 9 → n ≠ 11 → n % 2 = 1 → n.sqrt % 2 = 1 →
     (∀ m : ℕ, 0 < m → m < n → f m ≠ n) →
     (∃ i : ℕ, 0 < f^[i] n ∧ f^[i] n < n) ∨
       ∃ (k : ℕ) (d : ℕ → ℕ),
@@ -79,6 +79,11 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_oeis_a326823.main := by
       exact (along n i).mpr (ih _ hl hp)
     by_cases h : n = 1 ∨ n = 11
     · exact ⟨0, h⟩
+    -- The start 9 reaches the 11-cycle without ever dropping below 9.
+    -- Its first step is at a square, so no positive downward shift works.
+    by_cases h9 : n = 9
+    · subst n
+      exact ⟨17, Or.inr (by decide +kernel)⟩
     by_cases he : n % 2 = 0
     · apply drop
       refine ⟨1, ?_⟩
@@ -97,7 +102,7 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_oeis_a326823.main := by
       exact forward m (ih m hl hm)
     have noPred : ∀ m : ℕ, 0 < m → m < n → f m ≠ n :=
       fun m hm hl heq => hp ⟨m, hm, hl, heq⟩
-    cases h3 n (by omega) (by omega) (by omega) (by omega) noPred with
+    cases h3 n (by omega) h9 (by omega) (by omega) (by omega) noPred with
     | inl hd => exact drop hd
     | inr hc =>
       obtain ⟨k, d, hd⟩ := hc
